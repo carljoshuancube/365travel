@@ -5,8 +5,9 @@ import {
   LuPlay, LuArrowUpRight, LuMinus, LuPlus, LuChevronDown, LuCheck, LuLuggage, LuSettings2, LuArrowRight, LuMusic2, LuArrowUp, LuFuel, LuGauge, LuCarFront,
 } from 'react-icons/lu';
 import { Logo, Scene, Vehicle } from './art.jsx';
-import { DESTINATIONS, DEST_TO_CITY, AIRLINES, EAT, PLACES, ACTIVITIES, CARS, WORLD, TIKS, NAV } from './data.js';
+import { DESTINATIONS, DEST_TO_CITY, AIRLINES, PLACES, ACTIVITIES, CARS, WORLD, TIKS, NAV } from './data.js';
 import { Sleep as StaysBrowser, StayModal, STAYS } from './stays.jsx';
+import { DiningBrowser, DineModal, DineCard, DINING } from './dining.jsx';
 
 const TIKTOK = 'https://www.tiktok.com/@zim365travel';
 const NAV_ICON = { home: LuHouse, eat: LuUtensils, sleep: LuBedDouble, do: LuCompass, experience: LuSparkles };
@@ -119,7 +120,7 @@ function Carousel({ label, children, itemWidth = 'w-[80%] sm:w-[340px]' }) {
         className={`no-scrollbar -mx-4 flex gap-5 overflow-x-auto px-4 pb-2 md:-mx-10 md:px-10 ${dragging ? 'cursor-grabbing select-none' : 'cursor-grab snap-x snap-mandatory'}`}
         style={{ scrollPaddingLeft: '1rem' }}
       >
-        {Array.isArray(children) ? children.map((c, i) => <div key={i} className={`${itemWidth} shrink-0 snap-start`}>{c}</div>) : children}
+        {Array.isArray(children) ? children.map((c, i) => <div key={i} className={`${itemWidth} shrink-0 snap-start [&>*]:h-full`}>{c}</div>) : children}
       </div>
     </div>
   );
@@ -306,30 +307,14 @@ function Airlines() {
 }
 
 /* ---------------- eat ---------------- */
-function Eat() {
+function Eat({ onOpenVenue }) {
   return (
     <section id="eat" className="scroll-mt-4 bg-ink py-20 md:py-28">
       <div className="gutter mx-auto max-w-[1320px]">
         <SectionHead eyebrow="Eat & Drink" title="Taste Zimbabwe," em="slowly">
           <p className="max-w-sm text-base leading-relaxed text-mute">Shared pots, river gin and drums after dark. These are the tables people talk about long after the trip.</p>
         </SectionHead>
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {EAT.map((e, i) => (
-            <Reveal key={e.id} delay={i * 80}>
-              <article className="group h-full overflow-hidden rounded-3xl border border-line bg-card">
-                <div className="relative aspect-[4/3] overflow-hidden">
-                  <Photo item={e} />
-                  <span className="absolute left-4 top-4 rounded-full bg-ink/70 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-gold backdrop-blur">{e.tag}</span>
-                </div>
-                <div className="p-6">
-                  <p className="mb-2 flex items-center gap-1.5 text-xs text-mute"><LuMapPin size={13} className="text-gold" />{e.place}</p>
-                  <h3 className="font-display text-2xl leading-tight text-snow">{e.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-mute">{e.blurb}</p>
-                </div>
-              </article>
-            </Reveal>
-          ))}
-        </div>
+        <DiningBrowser onOpen={onOpenVenue} />
       </div>
     </section>
   );
@@ -344,6 +329,25 @@ function SleepSection({ city, setCity, onOpen }) {
           <p className="max-w-sm text-base leading-relaxed text-mute">One hundred hotels, lodges and Airbnbs across thirteen towns, from Harare to the Falls and the Eastern Highlands.</p>
         </SectionHead>
         <StaysBrowser city={city} setCity={setCity} onOpen={onOpen} />
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- homepage: places to eat ---------------- */
+function EatPreview({ onOpen, onGo }) {
+  return (
+    <section id="eat-preview" aria-label="Places to eat" className="overflow-hidden border-t border-line bg-ink py-16 md:py-20">
+      <div className="gutter mx-auto max-w-[1320px]">
+        <SectionHead eyebrow="Places to eat" title="Tables worth" em="travelling for">
+          <div className="flex max-w-sm flex-col items-start gap-4">
+            <p className="text-base leading-relaxed text-mute">Restaurants, bars and cafes from Harare to the Falls. Swipe, drag or use the arrows.</p>
+            <button type="button" onClick={() => onGo('eat')} className="inline-flex items-center gap-2 text-sm font-medium text-gold underline-offset-4 hover:underline">Browse all {DINING.length} venues<LuArrowRight size={16} /></button>
+          </div>
+        </SectionHead>
+        <Carousel label="places to eat" itemWidth="w-[80%] sm:w-[360px]">
+          {DINING.map((v) => <DineCard key={v.id} s={v} onOpen={onOpen} />)}
+        </Carousel>
       </div>
     </section>
   );
@@ -703,9 +707,12 @@ export default function App() {
   const [search, setSearch] = useState(null);
   const [modal, setModal] = useState(null);
   const openStay = useCallback((st) => { setModal(st); try { history.replaceState(null, '', '#stay-' + st.slug); } catch (e) {} }, []);
+  const [venue, setVenue] = useState(null);
+  const openVenue = useCallback((v) => { setVenue(v); try { history.replaceState(null, '', '#eat-' + v.slug); } catch (e) {} }, []);
+  const closeVenue = useCallback(() => { setVenue(null); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }, []);
   const closeStay = useCallback(() => { setModal(null); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }, []);
   useEffect(() => {
-    const fromHash = () => { const m = /^#stay-(.+)$/.exec(location.hash); const st = m && STAYS.find((x) => x.slug === m[1]); if (st) setModal(st); };
+    const fromHash = () => { const m = /^#stay-(.+)$/.exec(location.hash); const st = m && STAYS.find((x) => x.slug === m[1]); if (st) setModal(st); const d = /^#eat-(.+)$/.exec(location.hash); const v = d && DINING.find((x) => x.slug === d[1]); if (v) setVenue(v); };
     fromHash(); window.addEventListener('hashchange', fromHash);
     return () => window.removeEventListener('hashchange', fromHash);
   }, []);
@@ -767,6 +774,7 @@ export default function App() {
     <Fit overlay={<>
       <Dock active={active} onGo={go} />
       {modal && <StayModal stay={modal} onClose={closeStay} />}
+      {venue && <DineModal venue={venue} onClose={closeVenue} />}
       {spot && <CarSpotlight key={spot.car.id} spot={spot} onClose={() => setSpot(null)} onBook={bookCar} />}
       {toast && (
         <div key={toast.id} role="status" className="toast fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] left-1/2 z-[80] flex w-[calc(100%-2rem)] max-w-md items-start gap-3 rounded-2xl border border-gold/40 bg-card px-5 py-4 text-sm text-snow shadow-2xl md:bottom-8">
@@ -777,9 +785,10 @@ export default function App() {
       <div id="home">
         <Hero onSearch={onSearch} onGo={go} />
         <Airlines />
+        <EatPreview onOpen={openVenue} onGo={go} />
       </div>
       <main>
-        <Eat />
+        <Eat onOpenVenue={openVenue} />
         <SleepSection city={city} setCity={setCity} onOpen={openStay} />
         <Do />
         <Experience

@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { LuChevronLeft, LuChevronRight, LuMapPin, LuSearch, LuX, LuStar, LuPhone, LuMail, LuGlobe, LuExternalLink, LuImage, LuBedDouble, LuHouse, LuHotel, LuQuote, LuChevronDown } from 'react-icons/lu';
+import { LuChevronLeft, LuChevronRight, LuMapPin, LuSearch, LuX, LuStar, LuPhone, LuMail, LuGlobe, LuExternalLink, LuImage, LuBedDouble, LuHouse, LuHotel, LuQuote, LuChevronDown, LuUtensils, LuWine, LuCoffee } from 'react-icons/lu';
 import STAYS from './listings.json';
 
 export const STAY_CITIES = ['All', 'Harare', 'Bulawayo', 'Victoria Falls', 'Hwange', 'Gweru', 'Kadoma', 'Kwekwe', 'Mutare', 'Nyanga', 'Chimanimani', 'Masvingo', 'Kariba', 'Beitbridge'];
 export const STAY_TYPES = ['All', 'Hotel', 'Lodge', 'Airbnb'];
 export { STAYS };
-const TYPE_ICON = { Hotel: LuHotel, Lodge: LuBedDouble, Airbnb: LuHouse };
-const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+export const TYPE_ICON = { Hotel: LuHotel, Lodge: LuBedDouble, Airbnb: LuHouse, Restaurant: LuUtensils, Bar: LuWine, Cafe: LuCoffee };
+export const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 const telHref = (p) => 'tel:' + (p.match(/\+?[\d][\d\s()-]*/)?.[0] || p).replace(/[^\d+]/g, '');
 
 /* Image with graceful fallback. A page link (not an image file) or a failed load shows a placeholder. */
-function StayImg({ src, stay, label, galleryUrl, big = false, className = '' }) {
+export function StayImg({ src, stay, label, galleryUrl, big = false, className = '' }) {
   const [bad, setBad] = useState(!src);
   useEffect(() => setBad(!src), [src]);
   if (!bad) return <img src={src} alt={`${stay.name}: ${label}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" draggable="false" onError={() => setBad(true)} className={`h-full w-full object-cover ${className}`} />;
@@ -19,7 +19,7 @@ function StayImg({ src, stay, label, galleryUrl, big = false, className = '' }) 
     <div role="img" aria-label={`${stay.name}: ${label} not available`} className="relative flex h-full w-full flex-col items-center justify-center gap-2 overflow-hidden bg-[radial-gradient(120%_120%_at_30%_20%,#23232b_0%,#141418_60%,#0c0c0f_100%)] px-4 text-center">
       <I size={big ? 40 : 28} className="text-gold/70" />
       <p className={`font-display text-snow/80 ${big ? 'text-xl' : 'text-sm'}`}>{stay.city}</p>
-      <p className="text-[10px] uppercase tracking-[0.18em] text-mute">{label} photo unavailable</p>
+      <p className="text-[10px] uppercase tracking-[0.18em] text-mute">{label} unavailable</p>
       {galleryUrl && (
         <a href={galleryUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-gold/50 px-3 py-1 text-[11px] font-medium text-gold transition hover:bg-gold hover:text-ink">
           <LuImage size={12} />View Gallery
@@ -47,8 +47,8 @@ export function StayModal({ stay, onClose }) {
         <button ref={closeRef} type="button" onClick={onClose} aria-label="Close details" className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-ink/70 text-snow backdrop-blur transition hover:text-gold"><LuX size={20} /></button>
         <div className="overflow-y-auto">
           <div className="grid gap-px bg-line md:grid-cols-[1.4fr_1fr]">
-            <div className="aspect-[16/10] bg-card"><StayImg src={stay.ext} stay={stay} label="Exterior" galleryUrl={stay.extGallery || gal} big /></div>
-            <div className="aspect-[16/10] bg-card md:aspect-auto"><StayImg src={stay.room} stay={stay} label="Room" galleryUrl={stay.roomGallery || gal} big /></div>
+            <div className="aspect-[16/10] bg-card"><StayImg src={stay.ext} stay={stay} label="Exterior photo" galleryUrl={stay.extGallery || gal} big /></div>
+            <div className="aspect-[16/10] bg-card md:aspect-auto"><StayImg src={stay.room} stay={stay} label="Room photo" galleryUrl={stay.roomGallery || gal} big /></div>
           </div>
           <div className="p-6 md:p-9">
             <div className="flex flex-wrap items-center gap-3 text-xs"><span className="inline-flex items-center gap-1.5 rounded-full bg-gold/15 px-3 py-1 font-medium uppercase tracking-[0.14em] text-gold"><I size={13} />{stay.type}</span><span className="flex items-center gap-1 text-mute"><LuMapPin size={13} />{stay.city}</span></div>
@@ -96,13 +96,13 @@ export function StayModal({ stay, onClose }) {
   );
 }
 
-const PAGE = 9;
+export const PAGE = 9;
 function StayCard({ s, onOpen }) {
   const I = TYPE_ICON[s.type] || LuBedDouble;
   return (
     <article data-stay={s.id} className="group flex flex-col overflow-hidden rounded-3xl border border-line bg-card transition hover:border-gold/40">
       <button type="button" onClick={() => onOpen(s)} className="relative block aspect-[4/3] overflow-hidden text-left" aria-label={`View details for ${s.name}`}>
-        <StayImg src={s.ext} stay={s} label="Exterior" galleryUrl={s.extGallery || undefined} className="transition duration-700 group-hover:scale-105" />
+        <StayImg src={s.ext} stay={s} label="Exterior photo" galleryUrl={s.extGallery || undefined} className="transition duration-700 group-hover:scale-105" />
         <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-ink/75 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-gold backdrop-blur"><I size={12} />{s.type}</span>
       </button>
       <div className="flex flex-1 flex-col p-6">
@@ -118,7 +118,7 @@ function StayCard({ s, onOpen }) {
   );
 }
 
-function StayCarousel({ list, onOpen }) {
+export function StayCarousel({ list, onOpen, Card = StayCard, label = 'Stays', noun = 'stays' }) {
   const ref = useRef(null);
   const [page, setPage] = useState(0);
   const pages = Math.ceil(list.length / PAGE);
@@ -131,11 +131,11 @@ function StayCarousel({ list, onOpen }) {
   const onScroll = () => { const el = ref.current; if (el) setPage(Math.round(el.scrollLeft / el.clientWidth)); };
   const arrow = 'grid size-12 place-items-center rounded-full border border-line bg-card text-snow transition hover:border-gold hover:text-gold disabled:cursor-not-allowed disabled:opacity-30';
   return (
-    <div role="region" aria-roledescription="carousel" aria-label="Stays" onKeyDown={(e) => { if (e.key === 'ArrowLeft') goTo(page - 1); if (e.key === 'ArrowRight') goTo(page + 1); }}>
+    <div role="region" aria-roledescription="carousel" aria-label={label} onKeyDown={(e) => { if (e.key === 'ArrowLeft') goTo(page - 1); if (e.key === 'ArrowRight') goTo(page + 1); }}>
       <div ref={ref} onScroll={onScroll} className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {slides.map((grp, i) => (
           <div key={i} role="group" aria-roledescription="slide" aria-label={`Slide ${i + 1} of ${pages}`} className="min-w-0 shrink-0 basis-full snap-start px-px">
-            <div className="grid grid-cols-3 gap-6">{grp.map((s) => <StayCard key={s.id} s={s} onOpen={onOpen} />)}</div>
+            <div className="grid grid-cols-3 gap-6">{grp.map((s) => <Card key={s.id} s={s} onOpen={onOpen} />)}</div>
           </div>
         ))}
       </div>
@@ -145,8 +145,8 @@ function StayCarousel({ list, onOpen }) {
           {slides.map((_, i) => <button key={i} type="button" onClick={() => goTo(i)} aria-label={`Go to slide ${i + 1}`} aria-current={i === page} className={`h-2 rounded-full transition-all ${i === page ? 'w-8 bg-gold' : 'w-2 bg-line hover:bg-gold/50'}`} />)}
         </div>
         <div className="flex gap-3">
-          <button type="button" onClick={() => goTo(page - 1)} disabled={page === 0} aria-label="Previous 9 stays" className={arrow}><LuChevronLeft size={20} /></button>
-          <button type="button" onClick={() => goTo(page + 1)} disabled={page >= pages - 1} aria-label="Next 9 stays" className={arrow}><LuChevronRight size={20} /></button>
+          <button type="button" onClick={() => goTo(page - 1)} disabled={page === 0} aria-label={`Previous 9 ${noun}`} className={arrow}><LuChevronLeft size={20} /></button>
+          <button type="button" onClick={() => goTo(page + 1)} disabled={page >= pages - 1} aria-label={`Next 9 ${noun}`} className={arrow}><LuChevronRight size={20} /></button>
         </div>
       </div>
     </div>
