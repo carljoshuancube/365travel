@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+/* Layout concept: a night-safari editorial page. Video hero with a glass booking bar,
+   an adaptive dock (bottom bar on phones, floating rail on desktop), warm gold on obsidian. */
+@theme {
+  --color-ink: #0A0A0C;
+  --color-card: #141418;
+  --color-line: #1F1F26;
+  --color-gold: #D4AF37;
+  --color-amber: #F59E0B;
+  --color-snow: #F8FAFC;
+  --color-mute: #A1A1AD;
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --breakpoint-sm: 0px;
+  --breakpoint-md: 0px;
+  --breakpoint-lg: 0px;
+  --breakpoint-xl: 0px;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+:root {
+  --bg: #0A0A0C;
+  --fg: #F8FAFC;
+  --gold: #D4AF37;
+  color-scheme: dark;
+}
+html { scroll-behavior: smooth; background: var(--bg); }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* one fixed desktop layout; the whole page is scaled to fit narrow screens (see Fit in App.jsx) */
+.gutter { padding-left: 40px; padding-right: 104px; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.fit-layer > * { pointer-events: auto; }
+
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@layer components {
+  .glass {
+    background: rgba(14, 14, 18, 0.58);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(248, 250, 252, 0.12);
+  }
+}
+
+.reveal { opacity: 0.35; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee-track { animation: marquee 48s linear infinite; width: max-content; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
+
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
+
+@keyframes pop { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.toast { animation: pop .35s ease both; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.fade { animation: fade .45s ease both; }
+
+input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.85) sepia(1) saturate(3) hue-rotate(5deg); cursor: pointer; opacity: .8; }
+
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+
+/* brand mark: swells, glows gold and "takes off" on hover */
+.mark { position: relative; display: inline-grid; place-items: center; cursor: pointer; transition: transform .4s cubic-bezier(.2,.8,.2,1), filter .4s, opacity .3s; }
+.mark img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; transition: opacity .35s, transform .55s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+.mark .g { opacity: 0; }
+.mark::after { content: ""; position: absolute; inset: -6%; border-radius: 9999px; border: 1px solid rgba(212,175,55,.7); opacity: 0; transform: scale(.7); pointer-events: none; }
+.mark:hover, .mark-host:hover .mark, .mark-host:focus-visible .mark { transform: scale(1.16); filter: drop-shadow(0 0 14px rgba(212,175,55,.6)); }
+.mark:hover .g, .mark-host:hover .mark .g, .mark-host:focus-visible .mark .g, .mark:focus-visible .g { opacity: 1; }
+.mark:hover .w, .mark-host:hover .mark .w, .mark-host:focus-visible .mark .w, .mark:focus-visible .w { opacity: 0; }
+.mark:hover img, .mark-host:hover .mark img, .mark-host:focus-visible .mark img { transform: translate(7%, -7%) rotate(-3deg); }
+.mark:hover::after, .mark-host:hover .mark::after { animation: ring 1.2s ease-out infinite; }
+.mark:active, .mark-host:active .mark { transform: scale(.92); }
+@keyframes ring { 0% { opacity: .8; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { .mark:hover::after, .mark-host:hover .mark::after { animation: none; } .mark img { transition: opacity .2s; } .mark:hover img, .mark-host:hover .mark img { transform: none; } }
