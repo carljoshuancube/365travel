@@ -3,10 +3,10 @@ import { LuArrowRight, LuVolume2, LuVolumeX, LuX } from 'react-icons/lu';
 
 /* Scene cuts in media/advert.mp4 (seconds): 0 lodge, 2 elephants, 5 fireside, 8 first class */
 const SCENES = [
-  { from: 0, to: 2, kicker: 'Stay', title: 'Wake up in a safari lodge', body: 'Thatched suites, open decks and warm Zimbabwean hospitality.', cta: 'Book a holiday' },
-  { from: 2, to: 5, kicker: 'Explore', title: 'Elephants at your doorstep', body: 'Hwange, Mana Pools and the Zambezi, at golden hour.', cta: 'Book a holiday' },
-  { from: 5, to: 8, kicker: 'Unwind', title: 'Cosy evenings in the Highlands', body: 'Log fires and mountain views in Nyanga and Chimanimani.', cta: 'Book a holiday' },
-  { from: 8, to: 99, kicker: 'Fly', title: 'Arrive in style', body: 'Plan flights, lodges and car hire in one place. We reply on WhatsApp.', cta: 'Book a holiday' },
+  { from: 0, to: 2, kicker: 'Stay', title: ['Safari lodge','stays'], body: 'Thatched suites, open decks and warm Zimbabwean hospitality.', cta: 'Book a holiday' },
+  { from: 2, to: 5, kicker: 'Explore', title: ['Elephants at','your doorstep'], body: 'Hwange, Mana Pools and the Zambezi, at golden hour.', cta: 'Book a holiday' },
+  { from: 5, to: 8, kicker: 'Unwind', title: ['Cosy Highland','retreats'], body: 'Log fires and mountain views in Nyanga and Chimanimani.', cta: 'Book a holiday' },
+  { from: 8, to: 99, kicker: 'Fly', title: ['Arrive','in style'], body: 'Plan flights, lodges and car hire in one place. We reply on WhatsApp.', cta: 'Book a holiday' },
 ];
 const RATE = 0.75;
 
@@ -55,7 +55,7 @@ export function Advert({ leaving, onDone }) {
       <div className="absolute inset-x-0 bottom-0 px-[clamp(1.25rem,6vw,5rem)] pb-[max(2.5rem,calc(7vh+env(safe-area-inset-bottom,0px)))]">
         <div key={idx} className="rise max-w-[min(92vw,40rem)]" aria-live="polite">
           <p className="text-[clamp(.7rem,1.2vw,.85rem)] font-medium uppercase tracking-[0.32em] text-gold">{sc.kicker}</p>
-          <h2 className="mt-3 font-display text-[clamp(2rem,5.6vw,4.4rem)] leading-[1.04] text-snow">{sc.title}</h2>
+          <h2 className="mt-3 font-sans text-[clamp(2.2rem,6vw,4.6rem)] font-bold leading-[1.02] tracking-tight text-snow">{sc.title.map((l) => <span key={l} className="block whitespace-nowrap">{l}</span>)}</h2>
           <p className="mt-4 max-w-md text-[clamp(.95rem,1.6vw,1.2rem)] leading-relaxed text-snow/85">{sc.body}</p>
           <button type="button" onClick={() => onDone(true)} className="group mt-7 inline-flex items-center gap-3 rounded-full bg-gold px-8 py-4 text-sm font-bold uppercase tracking-[0.14em] text-ink transition hover:bg-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-snow">
             {sc.cta}<LuArrowRight size={18} className="transition-transform duration-300 group-hover:translate-x-1" />
