@@ -2,11 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   LuHouse, LuUtensils, LuBedDouble, LuCompass, LuSparkles, LuWifi, LuWaves, LuBinoculars, LuFlower2, LuWine,
   LuSnowflake, LuMapPin, LuCalendarDays, LuUsers, LuSearch, LuChevronLeft, LuChevronRight, LuX, LuStar, LuPlane,
-  LuPlay, LuArrowUpRight, LuMinus, LuPlus, LuChevronDown, LuCheck, LuLuggage, LuSettings2, LuArrowRight, LuMusic2, LuArrowUp, LuFuel, LuGauge, LuCarFront,
+  LuPlay, LuArrowUpRight, LuMinus, LuPlus, LuChevronDown, LuCheck, LuLuggage, LuSettings2, LuArrowRight, LuMusic2, LuArrowUp, LuFuel, LuGauge, LuCarFront, LuMessageCircle,
 } from 'react-icons/lu';
 import { Logo, Scene, Vehicle } from './art.jsx';
 import { DESTINATIONS, DEST_TO_CITY, AIRLINES, PLACES, ACTIVITIES, CARS, WORLD, TIKS, NAV } from './data.js';
 import { Sleep as StaysBrowser, StayModal, STAYS } from './stays.jsx';
+import { Advert } from './advert.jsx';
+import { sendWhatsApp, lines, WA_DISPLAY } from './whatsapp.js';
 import { DiningBrowser, DineModal, DineCard, DINING } from './dining.jsx';
 
 const TIKTOK = 'https://www.tiktok.com/@zim365travel';
@@ -522,11 +524,12 @@ function CarSpotlight({ spot, onClose, onBook }) {
 
 const PLACES_PICKUP = ['Harare International Airport', 'Harare city centre', 'Victoria Falls Airport', 'Victoria Falls town', 'Bulawayo Airport', 'Hwange / Kariba lodge delivery'];
 
-function VehicleBooking({ carId, setCarId, say }) {
+function VehicleBooking({ carId, setCarId, say, sendWA }) {
   const today = new Date();
   const [f, setF] = useState({ pick: PLACES_PICKUP[0], drop: 'Same as pick-up', from: iso(addDays(today, 24)), to: iso(addDays(today, 28)), time: '09:00', driver: 'Self-drive', name: '', phone: '', email: '', notes: '' });
   const [err, setErr] = useState('');
   const [sent, setSent] = useState(null);
+  const [waUrl, setWaUrl] = useState('');
   const car = CARS.find((c) => c.id === carId) || CARS[0];
   const days = Math.max(1, nightsBetween(f.from, f.to));
   const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.value }));
@@ -537,7 +540,10 @@ function VehicleBooking({ carId, setCarId, say }) {
     if (!f.name.trim()) return setErr('Add your full name.');
     if (!f.phone.trim() && !f.email.trim()) return setErr('Add a phone number or an email so we can reach you.');
     if (!f.from || !f.to || f.to <= f.from) return setErr('Return date must be after the pick-up date.');
-    setErr(''); setSent({ ...f, car, days }); say(`Booking request ready for the ${car.name}.`);
+    setErr('');
+    const msg = lines('Vehicle booking request', [['Vehicle', `${car.name} (${car.klass})`], ['Daily rate', `$${car.price}`], ['Pick-up', `${f.pick} on ${fmt(f.from)} at ${f.time}`], ['Drop-off', `${f.drop} on ${fmt(f.to)}`], ['Days', days], ['Estimated total', `$${(car.price * days).toLocaleString()}`], ['Driver', f.driver], ['Name', f.name], ['Phone', f.phone], ['Email', f.email], ['Notes', f.notes]]);
+    const r = sendWA(msg); setWaUrl(r.url);
+    setSent({ ...f, car, days });
   };
   return (
     <div id="vehicle-booking" className="scroll-mt-6 mb-24 md:mb-32">
@@ -565,7 +571,8 @@ function VehicleBooking({ carId, setCarId, say }) {
             <h3 className="mt-5 font-display text-3xl text-snow">Request ready</h3>
             <p className="mt-2 text-mute">{sent.car.name}, {fmt(sent.from)} to {fmt(sent.to)} ({sent.days} day{sent.days > 1 ? 's' : ''}), {sent.driver.toLowerCase()}.</p>
             <ul className="mt-5 space-y-1.5 text-sm text-snow/85"><li>Pick-up: {sent.pick} at {sent.time}</li><li>Drop-off: {sent.drop}</li><li>Contact: {sent.name}{sent.phone ? `, ${sent.phone}` : ''}{sent.email ? `, ${sent.email}` : ''}</li></ul>
-            <p className="mt-5 text-xs text-mute">Preview only. Nothing has been sent to the rental desk yet.</p>
+            <p className="mt-5 text-sm text-snow/85">Your request opens in WhatsApp for {WA_DISPLAY}. Press send there to finish.</p>
+            <a href={waUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-gold px-7 py-3.5 text-sm font-bold uppercase tracking-[0.12em] text-ink transition hover:bg-amber"><LuMessageCircle size={17} />Open WhatsApp</a>
             <button type="button" onClick={() => setSent(null)} className="mt-6 w-fit rounded-full border border-snow/25 px-6 py-3 text-sm font-medium text-snow transition hover:border-gold hover:text-gold">Edit request</button>
           </div>
         ) : (
@@ -586,7 +593,7 @@ function VehicleBooking({ carId, setCarId, say }) {
             <div><label htmlFor="vb-email" className={lab}>Email</label><input id="vb-email" type="email" autoComplete="email" value={f.email} onChange={set('email')} placeholder="you@example.com" className={input} /></div>
             <div className="col-span-2"><label htmlFor="vb-notes" className={lab}>Notes</label><textarea id="vb-notes" rows={3} value={f.notes} onChange={set('notes')} placeholder="Child seats, extra driver, route plans" className={input} /></div>
             {err && <p role="alert" className="col-span-2 text-sm text-amber">{err}</p>}
-            <button type="submit" className="col-span-2 inline-flex items-center justify-center gap-2 rounded-full bg-gold px-8 py-4 text-sm font-bold uppercase tracking-[0.14em] text-ink transition hover:bg-amber">Request booking<LuArrowRight size={16} /></button>
+            <button type="submit" className="col-span-2 inline-flex items-center justify-center gap-2 rounded-full bg-gold px-8 py-4 text-sm font-bold uppercase tracking-[0.14em] text-ink transition hover:bg-amber"><LuMessageCircle size={17} />Send on WhatsApp</button>
           </form>
         )}
       </Reveal>
@@ -616,13 +623,13 @@ function Tiktok() {
   );
 }
 
-function Experience({ onBookFlight, onSpot, carId, setCarId, say }) {
+function Experience({ onBookFlight, onSpot, carId, setCarId, say, sendWA }) {
   return (
     <section id="experience" className="scroll-mt-4 overflow-hidden border-t border-line bg-[#0c0c0f] py-20 md:py-28">
       <div className="gutter mx-auto max-w-[1320px]">
         <World onBook={onBookFlight} />
         <CarHire onSpot={onSpot} />
-        <VehicleBooking carId={carId} setCarId={setCarId} say={say} />
+        <VehicleBooking carId={carId} setCarId={setCarId} say={say} sendWA={sendWA} />
         <Tiktok />
       </div>
     </section>
@@ -718,7 +725,10 @@ export default function App() {
   }, []);
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
-  const [splash, setSplash] = useState('show');
+  const [advert, setAdvert] = useState('show');
+  const [splash, setSplash] = useState('wait');
+  const bookIntent = useRef(false);
+  const [wa, setWa] = useState(null);
   const [spot, setSpot] = useState(null);
   const [carId, setCarId] = useState(CARS[2].id);
   const openSpot = useCallback((car, el) => { if (el) setSpot({ car, rect: el.getBoundingClientRect() }); }, []);
@@ -727,16 +737,27 @@ export default function App() {
     setTimeout(() => { const el = document.getElementById('vehicle-booking'); if (el) el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' }); }, 120);
   };
   useEffect(() => {
-    document.body.style.overflow = splash === 'gone' ? '' : 'hidden';
+    document.body.style.overflow = splash === 'gone' && advert === 'gone' ? '' : 'hidden';
     return () => { document.body.style.overflow = ''; };
-  }, [splash]);
-  const enter = () => { setSplash('leaving'); setTimeout(() => { setSplash('gone'); window.scrollTo(0, 0); }, reduceMotion() ? 50 : 950); };
+  }, [splash, advert]);
+  const finishAdvert = useCallback((book) => {
+    if (book) bookIntent.current = true;
+    setAdvert((a) => { if (a !== 'show') return a; setTimeout(() => { setAdvert('gone'); setSplash('show'); }, reduceMotion() ? 50 : 700); return 'leaving'; });
+  }, []);
+  const enter = () => { setSplash('leaving'); setTimeout(() => { setSplash('gone'); window.scrollTo(0, 0); if (bookIntent.current) { bookIntent.current = false; say('Pick your trip in the booking bar. We will continue on WhatsApp.'); } }, reduceMotion() ? 50 : 950); };
 
   const say = useCallback((msg) => {
     setToast({ msg, id: Date.now() });
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(null), 4800);
   }, []);
+
+  const sendWA = useCallback((text) => {
+    const r = sendWhatsApp(text);
+    if (r.opened) say(`Opening WhatsApp to ${WA_DISPLAY}. Press send there to finish.`);
+    else setWa({ url: r.url, id: Date.now() });
+    return r;
+  }, [say]);
 
   const go = useCallback((id) => {
     setActive(id);
@@ -763,6 +784,7 @@ export default function App() {
     const n = (mapped === 'All' ? STAYS : STAYS.filter((x) => x.city === mapped)).length;
     const nights = nightsBetween(s.from, s.to);
     const guests = s.adults + s.kids;
+    sendWA(lines('Holiday booking enquiry', [['Destination', s.dest], ['Check-in', fmt(s.from)], ['Check-out', fmt(s.to)], ['Nights', nights], ['Adults', s.adults], ['Children', s.kids], ['Message', 'Please send me options and prices.']]));
     if (mapped === 'All' && s.dest === 'Mana Pools') say(`No stays listed near ${s.dest} yet. Showing all ${n} stays for ${nights} night${nights > 1 ? 's' : ''}.`);
     else say(`${n} stay${n === 1 ? '' : 's'} in ${mapped}, ${fmt(s.from)} to ${fmt(s.to)}, ${guests} guest${guests > 1 ? 's' : ''}.`);
     setTimeout(() => go('sleep'), 500);
@@ -770,12 +792,23 @@ export default function App() {
 
   return (
     <>
-    {splash !== 'gone' && <Splash leaving={splash === 'leaving'} onEnter={enter} />}
+    {advert !== 'gone' && <Advert leaving={advert === 'leaving'} onDone={finishAdvert} />}
+    {splash !== 'gone' && splash !== 'wait' && <Splash leaving={splash === 'leaving'} onEnter={enter} />}
     <Fit overlay={<>
       <Dock active={active} onGo={go} />
       {modal && <StayModal stay={modal} onClose={closeStay} />}
       {venue && <DineModal venue={venue} onClose={closeVenue} />}
       {spot && <CarSpotlight key={spot.car.id} spot={spot} onClose={() => setSpot(null)} onBook={bookCar} />}
+      {wa && (
+        <div key={wa.id} role="alertdialog" aria-label="Continue in WhatsApp" className="fade fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] left-1/2 z-[85] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border border-gold/50 bg-card p-5 text-sm text-snow shadow-2xl md:bottom-8">
+          <p className="font-medium">Your message is ready.</p>
+          <p className="mt-1 text-mute">Your browser did not open WhatsApp by itself. Press the button to send it to {WA_DISPLAY}.</p>
+          <div className="mt-4 flex gap-3">
+            <a href={wa.url} target="_blank" rel="noopener noreferrer" onClick={() => setTimeout(() => setWa(null), 400)} className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] text-ink transition hover:bg-amber"><LuMessageCircle size={16} />Open WhatsApp</a>
+            <button type="button" onClick={() => setWa(null)} className="rounded-full border border-snow/25 px-5 py-3 text-xs font-medium text-snow transition hover:border-gold hover:text-gold">Close</button>
+          </div>
+        </div>
+      )}
       {toast && (
         <div key={toast.id} role="status" className="toast fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] left-1/2 z-[80] flex w-[calc(100%-2rem)] max-w-md items-start gap-3 rounded-2xl border border-gold/40 bg-card px-5 py-4 text-sm text-snow shadow-2xl md:bottom-8">
           <LuCheck size={18} className="mt-0.5 shrink-0 text-gold" /><span>{toast.msg}</span>
@@ -792,11 +825,12 @@ export default function App() {
         <SleepSection city={city} setCity={setCity} onOpen={openStay} />
         <Do />
         <Experience
-          onBookFlight={(w) => say(`Flights to ${w.city} from $${w.from}. Booking opens soon.`)}
+          onBookFlight={(w) => { sendWA(lines('Flight enquiry', [['Route', `Harare to ${w.city}`], ['Fare shown on site', `from $${w.from} return`], ['Message', 'Please send me available dates and the best fare.']])); }}
           onSpot={openSpot}
           carId={carId}
           setCarId={setCarId}
           say={say}
+          sendWA={sendWA}
         />
       </main>
       <Footer onGo={go} />
