@@ -5,7 +5,7 @@ import { LuArrowRight, LuVolume2, LuVolumeX, LuX } from 'react-icons/lu';
 const SCENES = [
   { from: 0, to: 2, kicker: 'Stay', title: ['Safari lodge','stays'], body: 'Thatched suites, open decks and warm Zimbabwean hospitality.', cta: 'Book a holiday' },
   { from: 2, to: 5, kicker: 'Explore', title: ['Elephants at','your doorstep'], body: 'Hwange, Mana Pools and the Zambezi, at golden hour.', cta: 'Book a holiday' },
-  { from: 5, to: 8, kicker: 'Unwind', title: ['Cosy Highland','retreats'], body: 'Log fires and mountain views in Nyanga and Chimanimani.', cta: 'Book a holiday' },
+  { from: 5, to: 8, kicker: 'Unwind', title: ['Cosy Eastern','Highlands'], body: 'Log fires and mountain views in Nyanga and Chimanimani.', cta: 'Book a holiday' },
   { from: 8, to: 99, kicker: 'Fly', title: ['Arrive','in style'], body: 'Plan flights, lodges and car hire in one place. We reply on WhatsApp.', cta: 'Book a holiday' },
 ];
 const RATE = 0.75;
