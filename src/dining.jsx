@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LuMapPin, LuSearch, LuX, LuExternalLink, LuImage, LuQuote, LuUtensils, LuBookOpen } from 'react-icons/lu';
 import DINING from './dining.json';
+import { ListingModal } from './detail.jsx';
 import { StayImg, StayCarousel, TYPE_ICON, host } from './stays.jsx';
 
 export { DINING };
@@ -10,61 +11,18 @@ const asStay = (v) => ({ name: v.name, type: v.category, city: v.city });
 const anyGallery = (v) => v.galleries.find(Boolean) || v.menuUrl || v.src || '';
 
 export function DineModal({ venue, onClose }) {
-  const closeRef = useRef(null);
-  useEffect(() => {
-    const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
-    const h = (e) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', h); closeRef.current?.focus();
-    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', h); };
-  }, [onClose]);
-  const I = TYPE_ICON[venue.category] || LuUtensils;
   const st = asStay(venue);
   const gal = anyGallery(venue);
   const missing = venue.images.some((u) => !u);
-  return (
-    <div className="fade fixed inset-0 z-[70] flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm md:items-center md:p-6" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="dine-title" onClick={(e) => e.stopPropagation()} className="relative flex max-h-[92svh] w-full max-w-4xl flex-col overflow-hidden rounded-t-3xl border border-line bg-card shadow-2xl md:rounded-3xl">
-        <button ref={closeRef} type="button" onClick={onClose} aria-label="Close details" className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-ink/70 text-snow backdrop-blur transition hover:text-gold"><LuX size={20} /></button>
-        <div className="overflow-y-auto">
-          <div className="grid h-[340px] grid-cols-[1.5fr_1fr] grid-rows-2 gap-px bg-line" aria-label="Photo gallery">
-            <div className="row-span-2 min-h-0 bg-card"><StayImg src={venue.images[0]} stay={st} label="Photo 1" galleryUrl={venue.galleries[0] || gal} big /></div>
-            <div className="min-h-0 overflow-hidden bg-card"><StayImg src={venue.images[1]} stay={st} label="Photo 2" galleryUrl={venue.galleries[1] || gal} /></div>
-            <div className="min-h-0 overflow-hidden bg-card"><StayImg src={venue.images[2]} stay={st} label="Photo 3" galleryUrl={venue.galleries[2] || gal} /></div>
-          </div>
-          <div className="p-6 md:p-9">
-            <div className="flex flex-wrap items-center gap-3 text-xs"><span className="inline-flex items-center gap-1.5 rounded-full bg-gold/15 px-3 py-1 font-medium uppercase tracking-[0.14em] text-gold"><I size={13} />{venue.category}</span><span className="flex items-center gap-1 text-mute"><LuMapPin size={13} />{venue.city}</span></div>
-            <h3 id="dine-title" className="mt-4 font-display text-3xl text-snow md:text-4xl">{venue.name}</h3>
-            <p className="mt-4 max-w-2xl leading-relaxed text-mute">{venue.desc}</p>
-            <div className="mt-8 grid gap-8 md:grid-cols-2">
-              <div>
-                <h4 className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-gold">Address</h4>
-                <p className="flex items-start gap-2 text-sm text-snow"><LuMapPin size={16} className="mt-0.5 shrink-0 text-gold" />{venue.address}</p>
-              </div>
-              <div>
-                <h4 className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-gold">Menu highlights</h4>
-                <p className="text-sm leading-relaxed text-snow">{venue.menuText || 'Menu details not listed.'}</p>
-                {venue.menuUrl && <a href={venue.menuUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 text-sm text-gold underline underline-offset-4"><LuBookOpen size={15} />View menu</a>}
-              </div>
-            </div>
-            <h4 className="mb-3 mt-8 text-xs font-medium uppercase tracking-[0.2em] text-gold">Guest reviews</h4>
-            <ul className="grid gap-3 md:grid-cols-2">
-              {venue.reviews.map((r, i) => (
-                <li key={i} className="rounded-2xl border border-line bg-ink/40 p-4 text-sm">
-                  <LuQuote size={14} className="mb-2 text-gold/70" />
-                  <p className="leading-relaxed text-snow/90">{r.text}</p>
-                  {r.by && <p className="mt-2 text-xs text-mute">{r.by}</p>}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-9 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-              <a href={venue.src} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm text-mute transition hover:text-gold"><LuExternalLink size={15} />Source: {host(venue.src) || 'listing'}</a>
-              {missing && gal && <a href={gal} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-snow/25 px-5 py-3 text-sm font-medium text-snow transition hover:border-gold hover:text-gold"><LuImage size={15} />View Gallery</a>}
-            </div>
-          </div>
-        </div>
-      </div>
+  const details = (
+    <div>
+      <h4 className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-gold">Menu highlights</h4>
+      <p className="text-sm leading-relaxed text-snow">{venue.menuText || 'Menu details not listed.'}</p>
+      {venue.menuUrl && <a href={venue.menuUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 text-sm text-gold underline underline-offset-4"><LuBookOpen size={15} />View menu</a>}
     </div>
   );
+  const actions = missing && gal ? <a href={gal} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full border border-snow/25 px-5 py-3 text-sm font-medium text-snow transition hover:border-gold hover:text-gold"><LuImage size={15} />View Gallery</a> : null;
+  return <ListingModal id={venue.id} kind="eat" kicker={venue.category} title={venue.name} city={venue.city} images={venue.images} galleries={venue.galleries} gal={gal} stayLike={st} hash={'eat-' + venue.slug} address={venue.address} details={details} desc={venue.desc} reviews={venue.reviews} src={venue.src} actions={actions} onClose={onClose} />;
 }
 
 export function DineCard({ s, onOpen }) {

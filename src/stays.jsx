@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LuChevronLeft, LuChevronRight, LuMapPin, LuSearch, LuX, LuStar, LuPhone, LuMail, LuGlobe, LuExternalLink, LuImage, LuBedDouble, LuHouse, LuHotel, LuQuote, LuChevronDown, LuUtensils, LuWine, LuCoffee } from 'react-icons/lu';
 import STAYS from './listings.json';
+import { ListingModal } from './detail.jsx';
 
 export const STAY_CITIES = ['All', 'Harare', 'Bulawayo', 'Victoria Falls', 'Hwange', 'Gweru', 'Kadoma', 'Kwekwe', 'Mutare', 'Nyanga', 'Chimanimani', 'Masvingo', 'Kariba', 'Beitbridge'];
 export const STAY_TYPES = ['All', 'Hotel', 'Lodge', 'Airbnb'];
@@ -32,68 +33,25 @@ export function StayImg({ src, stay, label, galleryUrl, big = false, className =
 const galleryFor = (s) => s.extGallery || s.roomGallery || s.src || s.web || '';
 
 export function StayModal({ stay, onClose }) {
-  const closeRef = useRef(null);
-  useEffect(() => {
-    const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
-    const h = (e) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', h); closeRef.current?.focus();
-    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', h); };
-  }, [onClose]);
-  const I = TYPE_ICON[stay.type] || LuBedDouble;
   const gal = galleryFor(stay);
-  return (
-    <div className="fade fixed inset-0 z-[70] flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm md:items-center md:p-6" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="stay-title" onClick={(e) => e.stopPropagation()} className="relative flex max-h-[92svh] w-full max-w-4xl flex-col overflow-hidden rounded-t-3xl border border-line bg-card shadow-2xl md:rounded-3xl">
-        <button ref={closeRef} type="button" onClick={onClose} aria-label="Close details" className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-ink/70 text-snow backdrop-blur transition hover:text-gold"><LuX size={20} /></button>
-        <div className="overflow-y-auto">
-          <div className="grid gap-px bg-line md:grid-cols-[1.4fr_1fr]">
-            <div className="aspect-[16/10] bg-card"><StayImg src={stay.ext} stay={stay} label="Exterior photo" galleryUrl={stay.extGallery || gal} big /></div>
-            <div className="aspect-[16/10] bg-card md:aspect-auto"><StayImg src={stay.room} stay={stay} label="Room photo" galleryUrl={stay.roomGallery || gal} big /></div>
-          </div>
-          <div className="p-6 md:p-9">
-            <div className="flex flex-wrap items-center gap-3 text-xs"><span className="inline-flex items-center gap-1.5 rounded-full bg-gold/15 px-3 py-1 font-medium uppercase tracking-[0.14em] text-gold"><I size={13} />{stay.type}</span><span className="flex items-center gap-1 text-mute"><LuMapPin size={13} />{stay.city}</span></div>
-            <h3 id="stay-title" className="mt-4 font-display text-3xl text-snow md:text-4xl">{stay.name}</h3>
-            <p className="mt-4 max-w-2xl leading-relaxed text-mute">{stay.desc}</p>
-
-            <div className="mt-8 grid gap-8 md:grid-cols-2">
-              <div>
-                <h4 className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-gold">Address</h4>
-                <p className="flex items-start gap-2 text-sm text-snow"><LuMapPin size={16} className="mt-0.5 shrink-0 text-gold" />{stay.address}</p>
-              </div>
-              <div>
-                <h4 className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-gold">Contact and booking</h4>
-                <ul className="space-y-2 text-sm text-snow">
-                  {stay.host && <li className="text-mute">{stay.host} on Airbnb</li>}
-                  {stay.phones.map((p) => <li key={p} className="flex items-start gap-2"><LuPhone size={15} className="mt-0.5 shrink-0 text-gold" /><a href={telHref(p)} className="break-words underline decoration-line underline-offset-4 hover:text-gold">{p}</a></li>)}
-                  {stay.emails.map((e) => <li key={e} className="flex items-start gap-2"><LuMail size={15} className="mt-0.5 shrink-0 text-gold" /><a href={`mailto:${e}`} className="break-all underline decoration-line underline-offset-4 hover:text-gold">{e}</a></li>)}
-                  {stay.web && <li className="flex items-start gap-2"><LuGlobe size={15} className="mt-0.5 shrink-0 text-gold" /><a href={stay.web} target="_blank" rel="noopener noreferrer" className="break-all underline decoration-line underline-offset-4 hover:text-gold">{stay.type === 'Airbnb' ? 'Book on Airbnb' : host(stay.web)}</a></li>}
-                </ul>
-              </div>
-            </div>
-
-            <h4 className="mb-3 mt-8 text-xs font-medium uppercase tracking-[0.2em] text-gold">Guest reviews</h4>
-            <ul className="grid gap-3 md:grid-cols-2">
-              {stay.reviews.map((r, i) => (
-                <li key={i} className="rounded-2xl border border-line bg-ink/40 p-4 text-sm">
-                  <LuQuote size={14} className="mb-2 text-gold/70" />
-                  <p className="leading-relaxed text-snow/90">{r.text}</p>
-                  {r.by && <p className="mt-2 text-xs text-mute">{r.by}</p>}
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-9 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-              <a href={stay.src} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm text-mute transition hover:text-gold"><LuExternalLink size={15} />Source: {host(stay.src) || 'listing'}</a>
-              <div className="flex flex-wrap gap-3">
-                {gal && (!stay.ext || !stay.room) && <a href={gal} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-snow/25 px-5 py-3 text-sm font-medium text-snow transition hover:border-gold hover:text-gold"><LuImage size={15} />View Gallery</a>}
-                {stay.web && <a href={stay.web} target="_blank" rel="noopener noreferrer" className="rounded-full bg-gold px-7 py-3 text-sm font-bold uppercase tracking-[0.12em] text-ink transition hover:bg-amber">{stay.type === 'Airbnb' ? 'Book on Airbnb' : 'Visit website'}</a>}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+  const details = (
+    <div>
+      <h4 className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-gold">Contact and booking</h4>
+      <ul className="space-y-2 text-sm text-snow">
+        {stay.host && <li className="text-mute">{stay.host} on Airbnb</li>}
+        {stay.phones.map((p) => <li key={p} className="flex items-start gap-2"><LuPhone size={15} className="mt-0.5 shrink-0 text-gold" /><a href={telHref(p)} className="break-words underline decoration-line underline-offset-4 hover:text-gold">{p}</a></li>)}
+        {stay.emails.map((e) => <li key={e} className="flex items-start gap-2"><LuMail size={15} className="mt-0.5 shrink-0 text-gold" /><a href={`mailto:${e}`} className="break-all underline decoration-line underline-offset-4 hover:text-gold">{e}</a></li>)}
+        {stay.web && <li className="flex items-start gap-2"><LuGlobe size={15} className="mt-0.5 shrink-0 text-gold" /><a href={stay.web} target="_blank" rel="noopener noreferrer" className="break-all underline decoration-line underline-offset-4 hover:text-gold">{host(stay.web)}</a></li>}
+      </ul>
     </div>
   );
+  const actions = (
+    <>
+      {stay.web && <a href={stay.web} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center rounded-full bg-gold px-7 py-3.5 text-sm font-bold uppercase tracking-[0.12em] text-ink transition hover:bg-amber">{stay.type === 'Airbnb' ? 'Book on Airbnb' : 'Visit website'}</a>}
+      {gal && (!stay.ext || !stay.room) && <a href={gal} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full border border-snow/25 px-5 py-3 text-sm font-medium text-snow transition hover:border-gold hover:text-gold"><LuImage size={15} />View Gallery</a>}
+    </>
+  );
+  return <ListingModal id={stay.id} kind="stay" kicker={stay.type} title={stay.name} city={stay.city} price={stay.price || ''} images={[stay.ext, stay.room]} galleries={[stay.extGallery, stay.roomGallery]} gal={gal} stayLike={stay} hash={'stay-' + stay.slug} address={stay.address} details={details} desc={stay.desc} reviews={stay.reviews} src={stay.src} actions={actions} onClose={onClose} />;
 }
 
 export const PAGE = 9;
